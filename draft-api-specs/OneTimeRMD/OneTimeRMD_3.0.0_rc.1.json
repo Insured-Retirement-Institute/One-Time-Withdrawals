@@ -1,0 +1,158 @@
+{
+  "method": "POST",
+  "url": "https://api.your-company-domain.com/v3/policies/ABC12345/withdrawal-requests/one-time-partials",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "Authorization": "Bearer <token>",
+    "correlationId": "c0ffee00-1111-2222-3333-444455556666"
+  },
+  "query": {
+    "associatedFirmId": "DTCC",
+    "transactionSubType": "RMD"
+  },
+  "body": {
+    "effectiveDate": "2025-03-01",
+    "nsccParticipantId": "NSCC888",
+    "cusip": "0275IFOW4",
+    "producer": {
+      "producerNumber": "PROD888",
+      "npn": "1111111111",
+      "crdNumber": "2222222222"
+    },
+    "transactionAmount": {
+      "requestedAmount": 750.00,
+      "amountType": "AMOUNT",
+      "disbursementType": "NET",
+      "disbursementPaymentForm": "ACH"
+    },
+    "allocationOption": "PRORATA",
+    "fundDistributions": [
+      {
+        "fundId": "FUND-RMD1",
+        "fundName": "Balanced Fund",
+        "totalFundValue": null,
+        "requestedAmount": null
+      },
+      {
+        "fundId": "FUND-RMD2",
+        "fundName": "Equity Fund",
+        "totalFundValue": null,
+        "requestedAmount": null
+      }
+    ],
+    "rmdInfo": {
+      "rmdTaxYear": 2025,
+      "rmdAgeAtDistribution": 72,
+      "rmdSpouseDoB": "1953-05-10",
+      "rmdRequestedAmount": 750.00,
+      "rmdCalculationMethod": "UNIFORM_LIFETIME_TABLE",
+      "rmdPriorYearEndValue": 80000.00
+    },
+    "payeesOrBeneficiaries": [
+      {
+        "paymentForm": "ACH",
+        "allocationPercentage": 100.00,
+        "party": {
+          "taxId": "123456789",
+          "firstName": "Morgan",
+          "middleName": "B",
+          "lastName": "Lee",
+          "type": "INDIVIDUAL"
+        },
+        "bank": {
+          "bankId": "Bank_RMD",
+          "nameOnAccount": "Morgan Lee",
+          "accountStatus": "ACTIVE_BANK_ACCOUNT",
+          "accountType": "CHECKING",
+          "accountNumber": "123123123",
+          "routingNumber": "321321321",
+          "branchName": "Downtown Branch"
+        },
+        "address": {
+          "addressId": "Addr_RMD",
+          "addressType": "RESIDENCE",
+          "addressLine1": "300 Elm St",
+          "addressLine2": "Unit 5",
+          "addressLine3": "Bldg A",
+          "addressLine4": "Floor 2",
+          "addressLine5": "Attention: Operations",
+          "city": "Chicago",
+          "state": "IL",
+          "zipCode": "60601",
+          "zipCodeExtension": "1234",
+          "country": "US"
+        }
+      }
+    ],
+    "parties": [
+      {
+        "taxId": "123456789",
+        "firstName": "Morgan",
+        "middleName": "B",
+        "lastName": "Lee",
+        "type": "INDIVIDUAL",
+        "relationships": [
+          "OWNER"
+        ],
+        "paymentForm": "ACH",
+        "allocationPercentage": 100.00,
+        "bank": {
+          "bankId": "Bank_RMD",
+          "nameOnAccount": "Morgan Lee",
+          "accountStatus": "ACTIVE_BANK_ACCOUNT",
+          "accountType": "CHECKING",
+          "accountNumber": "123123123",
+          "routingNumber": "321321321",
+          "branchName": "Downtown Branch"
+        },
+        "address": {
+          "addressId": "Addr_RMD",
+          "addressType": "RESIDENCE",
+          "addressLine1": "300 Elm St",
+          "addressLine2": "Unit 5",
+          "addressLine3": "Bldg A",
+          "addressLine4": "Floor 2",
+          "addressLine5": "Attention: Operations",
+          "city": "Chicago",
+          "state": "IL",
+          "zipCode": "60601",
+          "zipCodeExtension": "1234",
+          "country": "US"
+        }
+      }
+    ],
+    "taxWithholdingInstructions": [
+      {
+        "party": {
+          "taxId": "123456789",
+          "firstName": "Morgan",
+          "middleName": "B",
+          "lastName": "Lee",
+          "type": "INDIVIDUAL"
+        },
+        "taxWithholdingType": "FEDERAL",
+        "taxRateToUse": "USE_VALUES_ENTERED",
+        "filingStatus": "SINGLE",
+        "dollar": 15.00
+      }
+    ],
+    "charges": [
+      {
+        "chargeType": "WITHDRAWAL_CHARGE",
+        "isChargeWaived": false
+      },
+      {
+        "chargeType": "EXPENSE_CHARGE"
+      }
+    ],
+    "isOverride": false,
+    "forms": [
+      {
+        "documentControlNumber": "10001",
+        "name": "Original Application",
+        "number": "APP-2025-01"
+      }
+    ]
+  }
+}
