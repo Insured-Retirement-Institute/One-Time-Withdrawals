@@ -1,8 +1,7 @@
 
 # IRI One-Time-Withdrawals API
 
-> **NOTE:** This repository is for the working group to use while drafting documentation and specifications before they are formally ratified.  Users outside of the working group should not begin implementing solutions based on the content in this repository as it is likely to change without notice.
-
+## Overview
 This repository consolidates three key withdrawal transactions for annuity and retirement products under the **IRI Digital First vision**:
 
 - **Partial Withdrawals**
@@ -11,14 +10,9 @@ This repository consolidates three key withdrawal transactions for annuity and r
 
 The initiative modernizes legacy XML/SOAP-based In-Force Transactions (IFT) into RESTful APIs for secure, scalable, and interoperable processing. It leverages industry standards and provides a unified approach for carriers, distributors, and solution providers.
 
-## Draft API Specifications
-
-The working group's draft OpenAPI specification is in the [draft-api-specs](./draft-api-specs) directory.  See [README.md](draft-api-specs/README.md) for more details.
+---
 
 ## Business Case
-
-The working group's draft business case documentation is available in this repository. Once the documentation is finalized, it will be formally published on the [IRI DFA Library of Standards](https://www.irionline.org/member-programs/operations-technology/digital-first-library-standards/).
-
 ### Problem Statement
 - Legacy XML/SOAP systems are inefficient, lack modern security, and are nearing end-of-life.
 - REST APIs provide real-time, lightweight, and secure data exchange.
@@ -36,7 +30,6 @@ The working group's draft business case documentation is available in this repos
 - Open contribution to IRI standards for industry-wide adoption.
 - OpenAPI 3.1.x specifications with example payloads and conditional validation.
 - Data Dictionary for field-level definitions and code lists.
-- Unified endpoint with transactionType routing.
 
 ---
 
@@ -44,7 +37,7 @@ The working group's draft business case documentation is available in this repos
 
 ### 1. Partial Withdrawals
 Handles scenarios where a policyholder withdraws a portion of their funds while keeping the policy active.  
-**Folder:** [./draft-api-specs/PartialWithdrawal](./draft-api-specs/PartialWithdrawal/)
+**Folder:** `./partialwithdrawal/`
 
 #### User Stories
 - As a Policy Administrator, I want to validate all required fields before submitting a transaction so that I can avoid processing delays.  
@@ -71,7 +64,7 @@ Pain Points: Confusing terminology, paper process.
 
 ### 2. Full Surrender
 Handles scenarios where a policyholder withdraws the entire balance, effectively terminating the policy.  
-**Folder:** [./draft-api-specs/FullSurrender](./draft-api-specs/FullSurrender/)
+**Folder:** `./fullsurrender/`
 
 #### User Stories
 - As a Policy Administrator, I want to validate all required fields before submitting a transaction so that I can avoid processing delays.  
@@ -98,7 +91,7 @@ Pain Points: Confusing terminology, paper process.
 
 ### 3. One-Time RMD
 Handles scenarios where a policyholder takes a one-time RMD as per regulatory requirements.  
-**Folder:** [./draft-api-specs/OneTimeRMD](./draft-api-specs/OneTimeRMD/)
+**Folder:** `./onetimermd/`
 
 #### User Stories
 - As a Policy Administrator, I want to validate all required fields before submitting a transaction so that I can avoid processing delays.  
@@ -127,14 +120,13 @@ Pain Points: Confusing terminology, paper process.
 Sample of what most schemas includes (one-time-rmd would differ from partial-withdrawal and full-surrender:
 - **Root Attributes:**  effectiveDate, isOverride,  nsccParticipantId, allocationOption (for partial withdrawals)
 - **Producer Info:** producerNumber, npn, crdNumber.
-- **Transaction Amounts:** amountType (AMOUNT/PERCENTAGE), disbursementType (GROSS/NET), disbursementPaymentForm.
-- **Payee Details:** partyId, paymentForm, bank, address (modeled via payeeOrBeneficiary[]).
-- **Parties:** parties[] as a direct array of party objects.
-- **Fund Distributions:** fundDistributions[] with fundId, fundName, amounts/percentages, optional fundDistributionSegment.
+- **Transaction Amount:** amountType, disbursementType, disbursementPaymentForm.
+- **Payee Details:** taxId, paymentForm, bank, address (modeled via payeesOrBeneficiaries[]).
+- **Parties:** parties[] including identity, relationships, paymentForm, allocationPercentage, bank, and address information.
+- **Fund Distributions:** fundDistributions[] with fundId, fundName, requestedAmount, requestedPercentage, and totalFundValue.
 - **Tax Withholding Instructions:** taxWithholdingType, taxRateToUse, taxJurisdiction, filingStatus, percentage/dollar, associated party.
 - **Charges:** chargeType, isChargeWaived, chargeWaiverReason.
-- **RMD Info:** rmdTaxYear, rmdRequestedAmount, rmdCalculationMethod, rmdPriorYearEndValue, optional rmdSpouseDoB.
-- **correlationid, associatedfirmId, cusip, npn, nsccParticipantId has marked as Mandatory fields.
+- **RMD Info:** rmdTaxYear, rmdRequestedAmount, rmdCalculationMethod, rmdPriorYearEndValue, rmdAgeAtDistribution, rmdSpouseDoB.
 
 Detailed schemas for each transaction are available in their respective folders.
 
@@ -147,36 +139,57 @@ All API operations—across synchronous and asynchronous processing models—adh
 ## Success Response Expectations
 
 - Return **HTTP 201** created.
-- Include a Location header pointing to /v1/policies/{policyNumber}/withdrawal-requests/{requestId}
-- Return a 'WithdrawalRequestStatus' object in the response body, including 'requestId', 'status'(ACCEPTED, REJECTED), 'effectiveDate', and 'transactionSubType'
+- Include a Location header pointing to /v3/policies/{policyNumber}/withdrawal-requests/{requestId}
+- Return a 'WithdrawalRequestStatus' object in the response body, including 'requestId', 'status'(CREATED), 'effectiveDate', and 'transactionSubType'
 - A GET endpoint is available to retrieve the lifecycle status with **HTTP 200 — SUCCESS**.
 
 ---
 
 ## Standard Error Schema
-Every error response—regardless of transaction type—includes:
+
+Every error response includes:
+
 - An HTTP status code in the **400–599** range
 - A structured and validated **error code**
-- A **timestamp** of when the error was generated
-- A developer‑focused **technical message** (`message`)
-- A **correlationId** for cross‑system tracing
-- A **field‑level** or **rule‑level** error collections
+- A **timestamp** indicating when the error occurred
+- A developer-focused **technical message** (`message`)
+- An optional **userMessage** suitable for display in client applications
+- A **correlationId** for cross-system tracing
+- Optional **retry guidance** (`isRetryable`)
+- A structured collection of **validation errors** (`validationErrors`)
 
 ---
 
-## Key Fields
+# Key Fields
 
 | Field | Description |
-|-------|-------------|
-| **httpStatus** | Numeric HTTP status code (400–599) representing the type and severity of the failure. |
-| **code** | Structured identifier in the enforced format: `domain.category.subcategory`. Enables machine‑readable error handling. |
-| **correlationId** | correlationId is returned as a response header on all responses, including errors. It is not included in the response body. |
-| **message** | End‑user‑friendly explanation, safe to show in portals or consumer‑facing apps. |
-| **validationErrors** | Array describing domain/business rule violations; each entry requires its own code and message. |
+|----------|----------|
+| **httpStatus** | Numeric HTTP status code (400–599). |
+| **code** | Structured machine-readable error identifier in the format `domain.category.subcategory`. |
+| **correlationId** | Correlation identifier used for end-to-end request tracing across systems. |
+| **message** | Developer-facing explanation of the error intended for troubleshooting and support. |
+| **userMessage** | Optional end-user-friendly message suitable for display in portals or consumer-facing applications. |
+| **timestamp** | UTC timestamp indicating when the error was detected. |
+| **isRetryable** | Indicates whether resubmitting the same request may succeed. |
+| **validationErrors** | Optional collection of field-level or business-rule validation failures. |
+
+---
+
+# ValidationError Structure
+
+When validation or business-rule failures occur, the response may include one or more entries in `validationErrors`.
+
+| Field | Description |
+|----------|----------|
+| **code** | Machine-readable identifier for the specific validation failure. |
+| **message** | Developer-facing description of the validation issue. |
+| **userMessage** | Optional end-user-friendly validation message. |
+| **path** | JSON Pointer identifying the request field associated with the validation issue. |
 
 ---
 
 ## Purpose & Benefits
+
 This standardized error structure ensures:
 - A **predictable experience** across all APIs (synchronous + asynchronous)
 - Clear differentiation between **developer diagnostics** and **user‑safe messages**
@@ -186,14 +199,62 @@ This standardized error structure ensures:
 
 ---
 
-## Example Payloads
+# Day‑2 Asynchronous Processing
+One‑Time Withdrawal transactions use an asynchronous processing model after initial request submission.
+Upon successful validation, the API returns HTTP 201 (Created) and assigns a unique requestId. This response confirms acceptance of the request but does not indicate final transaction completion.
+Final processing occurs asynchronously in downstream systems.
 
-Sample request/response payloads for each transaction type, and the data dictionary, are in the [draft-api-specs](./draft-api-specs) directory:
+## Delivery Model
+Day‑2 confirmation events are published to the enterprise event mesh (Advanced Event Mesh).
+Consumers receive confirmations through topic‑based subscriptions.
+Day‑2 confirmations are event‑driven only.
 
-- [PartialWithdrawal](./draft-api-specs/PartialWithdrawal/)
-- [FullSurrender](./draft-api-specs/FullSurrender/)
-- [OneTimeRMD](./draft-api-specs/OneTimeRMD/)
-- [DataDictionary_OneTimeWithdrawal_0.4.2.xlsx](./draft-api-specs/DataDictionary_OneTimeWithdrawal_0.4.2.xlsx)
+## Day‑2 Confirmation
+Final transaction outcomes are communicated via a Day‑2 withdrawal confirmation event.
+The event represents a terminal state of the transaction. Each event includes the original requestId for correlation and traceability. Supported outcomes include:
+- SUCCESS
+- SUCCESS_WITH_INFO
+- FAILURE
+
+## Day‑2 Schema
+Day‑2 confirmation events conform to a canonical Day‑2 Withdrawal Confirmation schema.
+The schema defines the standardized event structure, including:
+- Event metadata (eventId, eventTimestamp, eventType)
+- Transaction identifiers (requestId, policyNumber)
+- Processing outcome (status, message)
+- Execution details (transactionType, transactionSubType, execution date and time)
+
+## Status Visibility
+A GET lifecycle endpoint is available to retrieve the current processing status using the requestId.
+The GET endpoint provides operational visibility and audit support.
+The GET endpoint does not replace Day‑2 event delivery as the source of final confirmation.
+
+---
+
+## OpenAPI Specs
+Unified Swagger documentation for all endpoints is available in the `openapi-specs/` folder.
+
+---
+
+## Change Submissions and Reporting Issues
+
+- Issues and bugs can be reported directly within the **Issues** tab of this repository.
+- **Security issues** should be reported directly to Katherine Dease at **kdease@irionline.org**.
+- Change requests should follow the **standards governance workflow** outlined on the main page.
+
+---
+
+## Code of Conduct
+
+Please review and adhere to the **Code of Conduct** and **Style Guide** provided in the repository to ensure consistency and professionalism.
+
+---
+
+## How to Contribute
+
+- Fork the repo and submit pull requests.
+- Report issues via the **Issues** tab.
+- Join working groups: **hpikus@irionline.org**.
 
 ---
 
@@ -201,15 +262,38 @@ Sample request/response payloads for each transaction type, and the data diction
 
 - **Carrier Business Owner:** digitalfirst@brighthousefinancial.com  
 - **Distributor Business Owner:** [contact]  
-- **Solution Provider Business Owner:** [contact]  
+- **Solution Provider Business Owner:** [contact] 
 
-## How to engage, contribute, and give feedback
-- Please contact the business owners or IRI (hpikus@irionline.org) to get added to the working group discussions.
+---
 
-## Change submissions and reporting issues and bugs
+## Versioning ##
 
-Security issues and bugs should be reported directly to Katherine Dease kdease@irionline.org. Issues and bugs can be reported directly within the issues tab of a repository. Change requests should follow the standards governance workflow outlined on the [main page](https://github.com/Insured-Retirement-Institute).
+## v2.0.0 Highlights
+- Follow semantic versioning for spec updates.
+- Document changes in commit messages and changelogs to support integrator adoption.
 
-## Code of conduct
+amountType enum extended:
+  v1.4.2 → [AMOUNT, PERCENTAGE, MAX, FREEWITHDRAWALAMOUNT, WITHDRAWALUNTILBASIS, EARNINGSONLY]
+  v1.5.1 → [AMOUNT, PERCENTAGE, MAX, FREEWITHDRAWALAMOUNT, WITHDRAWALUNTILBASIS, EARNINGSONLY, PENALTYFREE, RIDERFREE]
 
-See the [Digital-First-Specifications](https://github.com/Insured-Retirement-Institute/Digital-First-Specifications) repository
+correlationId, cusip, npn, nsccParticipantId requirement changed:
+  v1.4.2 → optional
+  v1.5.1 → required
+
+Removed: taxWithholdingInstructions.exemptions
+  v1.4.2 → exemptions present
+  v1.5.1 → exemptions removed
+
+EVENT MODEL added in v1.5.1: Day2WithdrawalConfirmationEvent
+Includes eventType, eventId, eventTimestamp, associatedFirmId, requestId, correlationId, policyNumber, transactionType, transactionSubType, status, message, effectiveDate, npn, nsccParticipantId, transExeDate, and transExeTime.
+
+
+## v3.0.0 Highlights
+
+- **Error Handling Standardization:** Replaced the error model with the new IRI standardized error structure.
+- **Document Processing Support:** Added support for Forms metadata, including the new `forms` array and reusable `Form` schema for attachment-related processing.
+- **Allocation Rule Simplification:** Reduced allocation options to `PRORATA`, `SPECIFIED_FUNDS`, and `DEFAULT`.
+- **Enum Standardization:** Standardized enum values to consistent `UPPER_SNAKE_CASE` naming conventions.
+- **Payment Form Enum Standardization:** Standardized payment method values:DTCC, ACH, EFT, CHECK, WIRE.
+- **Documentation Improvements:** Expanded descriptions, examples, validation rules, and business-rule documentation throughout the API.
+

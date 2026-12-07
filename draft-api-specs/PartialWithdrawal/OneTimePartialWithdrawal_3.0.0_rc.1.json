@@ -1,0 +1,134 @@
+{
+  "method": "POST",
+  "url": "https://api.your-company-domain.com/v3/policies/ABC12345/withdrawal-requests/one-time-partials",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "Authorization": "Bearer <token>",
+    "correlationId": "c0ffee00-1111-2222-3333-444455556666"
+  },
+  "query": {
+    "associatedFirmId": "DTCC",
+    "transactionSubType": "SPECIFIED_WITHDRAWAL"
+  },
+  "body": {
+    "effectiveDate": "2025-04-01",
+    "nsccParticipantId": "NSCC777",
+    "cusip": "0275IFOW4",
+    "producer": {
+      "producerNumber": "PROD777",
+      "npn": "3333333333",
+      "crdNumber": "4444444444"
+    },
+    "transactionAmount": {
+      "requestedAmount": 1000.00,
+      "amountType": "AMOUNT",
+      "disbursementType": "GROSS",
+      "disbursementPaymentForm": "CHECK"
+    },
+    "allocationOption": "SPECIFIED_FUNDS",
+    "fundDistributions": [
+      {
+        "fundId": "FUND-NRMD1",
+        "fundName": "Income Fund",
+        "totalFundValue": 4000.00,
+        "requestedAmount": 1000.00
+      }
+    ],
+    "payeesOrBeneficiaries": [
+      {
+        "paymentForm": "CHECK",
+        "allocationPercentage": 100.00,
+        "party": {
+          "taxId": "123456789",
+          "firstName": "Jordan",
+          "middleName": "C",
+          "lastName": "Kim",
+          "type": "INDIVIDUAL"
+        },
+        "address": {
+          "addressId": "Addr_NRMD",
+          "addressType": "RESIDENCE",
+          "addressLine1": "400 Oak St",
+          "addressLine2": "Apt 2",
+          "addressLine3": "Bldg B",
+          "addressLine4": "Floor 3",
+          "addressLine5": "Attention: Client Services",
+          "city": "San Francisco",
+          "state": "CA",
+          "zipCode": "94102",
+          "zipCodeExtension": "5555",
+          "country": "US"
+        }
+      }
+    ],
+    "parties": [
+      {
+        "taxId": "123456789",
+        "firstName": "Jordan",
+        "middleName": "C",
+        "lastName": "Kim",
+        "type": "INDIVIDUAL",
+        "relationships": [
+          "OWNER"
+        ],
+        "paymentForm": "CHECK",
+        "allocationPercentage": 100.00,
+        "bank": {
+          "bankId": "Bank_NRMD",
+          "nameOnAccount": "Jordan Kim",
+          "accountStatus": "ACTIVE_BANK_ACCOUNT",
+          "accountType": "CHECKING",
+          "accountNumber": "555666777",
+          "routingNumber": "111222333",
+          "branchName": "Uptown Branch"
+        },
+        "address": {
+          "addressId": "Addr_NRMD",
+          "addressType": "RESIDENCE",
+          "addressLine1": "400 Oak St",
+          "addressLine2": "Apt 2",
+          "addressLine3": "Bldg B",
+          "addressLine4": "Floor 3",
+          "addressLine5": "Attention: Client Services",
+          "city": "San Francisco",
+          "state": "CA",
+          "zipCode": "94102",
+          "zipCodeExtension": "5555",
+          "country": "US"
+        }
+      }
+    ],
+    "taxWithholdingInstructions": [
+      {
+        "party": {
+          "taxId": "123456789",
+          "firstName": "Jordan",
+          "middleName": "C",
+          "lastName": "Kim",
+          "type": "INDIVIDUAL"
+        },
+        "taxWithholdingType": "STATE",
+        "taxRateToUse": "USE_VALUES_ENTERED",
+        "filingStatus": "SINGLE",
+        "dollar": 15.00,
+        "taxJurisdiction": "MA"
+      }
+    ],
+    "charges": [
+      {
+        "chargeType": "WITHDRAWAL_CHARGE",
+        "isChargeWaived": true,
+        "chargeWaiverReason": "PROMO"
+      }
+    ],
+    "isOverride": true,
+    "forms": [
+      {
+        "documentControlNumber": "10001",
+        "name": "Original Application",
+        "number": "APP-2025-01"
+      }
+    ]
+  }
+}
